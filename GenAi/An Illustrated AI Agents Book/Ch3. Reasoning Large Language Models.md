@@ -79,3 +79,20 @@ That made the paradigm shift that happend in 2024/25 all point that the signifca
 more test-time compute -> less train-time compute needed
 
 Testtime compute doesn’t necessarily mean scaling-only thinking; it refers to scaling time and compute spent on inference. Instead of thinking longer, we could also generate many different answers and vote on the best one. By creating more answers, we could likewise scale time to run inference, and stabilize and improve on the output.
+
+### Categories of TestTime Compute
+Exploring methodologies in scaling testtime compute:
+- focus on extending and improving the thinking process of LLMs
+
+Many methods are like:
+- Search based Techniques
+- Reward Modeling
+- Self-improvement
+
+Which will be put into 2 categories that will be used throughout this chapter:
+- Search against verifiers
+Sampling generations and selecting the best answer
+
+- Modifying proposal distribution
+Trained “thinking” process
+
