@@ -1,0 +1,45 @@
+LLMs  are forgetful entities , they dont remember past conversations , nor they remember the actions it took
+
+LLMs are stateless and information not persisted across calls
+
+Memory relates not only to all past actions of an agent, but also external information beyond the agent-environment interactions
+
+Memory is not only the act of remembering information but also storing newly generated information
+
+Likewise, often a choice has to be made on which information to store and how, which information to remember and which parts of the memory to forget or delete. 
+
+All these methodologies and choices have important implications on the agent’s behavior
+
+![[Pasted image 20261129214230.png]]
+
+After all, how would an agent be able to use tools or create plans if it keeps forgetting them?
+
+### Types of Memory
+Memory for LLMs tend to follow human memory types , they are **short term** and then **long term (episodic , semantic and procedural memory)**
+
+Working memory is a type of short-term memory that is typically defined as a system with limited capacity that temporarily holds information that we need for things like decision-making and reasoning
+
+For long-term memory, there are three forms described:
+Episodic memory
+Involves remembering specific events and experiences from one’s past (e.g., your last birthday party). For agents, this typically involves specific actions the agent has taken thus far and their outcomes
+
+Semantic memory
+Involves remembering knowledge about the world (e.g., the capital of France). For agents, this may involve querying an external database like Wikipedia or the codebase that you’re working on.
+
+Procedural memory
+Involves remembering patterns of how to do things (e.g., writing code in Python). For agents, this can be information hidden in its parameters (also called parametric memory) or the system prompt, which persists across calls
+
+![[Pasted image 20261129214918.png]]
+
+we can also consider the type of memory that the model already has, parametric memory
+
+Without any memory modules, LLMs are trained to a certain extent to retain information. 
+
+If you ask an LLM what the capital of France is, most LLMs will correctly remember that it is Paris.
+
+The answer is therefore contained within the parameters of the model and the model attempts to retrieve it
+
+Conversation Memory
+The conversation history of the LLM serves as the context for generating responses. It’s a conversation where the user tells something about themselves, namely that they love flamingos.
+
+when we have a conversation and you ask it about a info you said in the past same conversation , you dont trigger the LLM to recall the past , instead its looking at the history + query and then its passed to the LLM
