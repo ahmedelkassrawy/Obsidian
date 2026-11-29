@@ -263,3 +263,116 @@ the Outcome Reward Model judges only the outcome of the LLM and ignores any reas
 
 The Process Reward Model tends to focus on the processes that lead to a given outcome, In the context of reasoning models, those processes are the reasoning steps leading to the final answer
 
+Prompt Engineering
+So, how are these nonreasoning LLMs able to output reasoning traces? Prompt engineering plays a vital role in this process, with a technique called Chain-of-Thought (CoT). This is one of the first techniques to elicit reasoning in LLMs that were not trained for reasoning tasks
+
+What makes prompting special in the context of nonreasoning LLMs is that nonreasoning LLMs do have reasoning capabilities hidden somewhere in their parameters. It’s a matter of prompting it in an elegant way to extract those capabilities
+
+---- 
+### Search against Verifieries
+search against verifiers typically consists of three steps:
+1. Sampling multiple reasoning processes and/or answers. 
+2. A reward model (verifier) scores the generated output. 
+3. The best answer based on the generated scores is chosen.
+
+The verifier is typically an LLM, fine-tuned for either judging the outcome (ORM) or the process (PRM). This fine-tuning can be through actual training or by creating a specialized prompt with fewshot examples, as we explored before
+
+low temperatures focus on high-probability tokens and tend to generate similar texts, while high temperatures allow for more creative and different texts to be generated
+
+Self-Consistency
+One of the first methods for search against verifiers is called self consistency and actually does not use a reward model or verifier.10 Instead, it samples a user-defined number of answers and performs a majority vote to select the most frequent answer
+
+![[Pasted image 20261129175333.png]]
+
+To generate many different reasoning traces and answers, a high temperature is usually combined with Chain-of-Thought-like prompting.
+
+Self-consistency can then easily be scaled by generating more answers, each with reasoning steps.
+
+Best-of-N Samples 
+A common and straightforward method for using a verifier is called Best-of-N samples.11 In this method, the LLM generates N candidate answers, typically using a high or varying temperature to encourage diversity. Then, a verifier evaluates each answer and selects the highest-scoring one. 
+
+There are two main forms of Best-of-N samples, using: 
+Outcome Reward Models (ORM) 
+Only the answers are scored using a verifier (e.g., LLM, unit tests, compiler) and the highest scoring answer is chosen. 
+
+Process Reward Models (PRM) 
+Only the processes (thoughts) are scored using verifiers. When there are multiple reasoning traces for a given question, each trace is scored and averaged. The answer that has traces with the highest scores is selected
+
+![[Pasted image 20261129175955.png]]
+Let’s go through an example on how we could verify the output of an LLM and choose the best one through sampling.
+
+We will ask the model to generate a function that converts Roman numerals (e.g., IV) to integers (e.g., 4). There are many different ways you can verify this output, such as using another LLM, creating tests, or checking whether the code compiles.
+
+Checking if the code compiles is a great first step but does not check the correctness of the output.
+
+Let’s assume that we have a couple of test cases. With those, we can create a simple verification function that checks how many test cases pass
+
+From 10 samples we have found only one answer that is correct. Without having a verify function and without sampling, it’s unlikely the model would have gotten the correct answer.
+
+The great thing about the Best-of-N samples method is that it allows for a wide degree of creativity and flexibility in how you structure the application of these verifiers.
+
+For instance, we can also weigh each answer candidate by the Process Reward Model and use that to create an aggregate score for answers that appear multiple times
+
+![[Pasted image 20261129180813.png]]
+
+----
+Modifying Proposal Distribution
+The second category of scaling testtime compute is called modifying proposal distribution and is a popular method of creating reasoning LLMs.
+
+Instead of searching for the correct reasoning steps with verifiers (output-focused), the model is trained to demonstrate advanced reasoning steps (input-focused).
+
+The term “modifying proposal distribution” refers to the distribution from which tokens are sampled
+
+![[Pasted image 20261129180933.png]]
+
+However, some of the tokens in this distribution are not a direct answer but instead the start of reasoning behavior.
+
+if we choose a token that answers the question directly, then it immediately generates a stop token
+
+However, if a token is chosen that is the start of reasoning, then it completes its reasoning until it reaches an answer. As such, you can view them as “answer” and “reason” tokens, respectively
+
+![[Pasted image 20261129181046.png]]
+
+When we modify the proposal distribution (the token probability distribution), we are essentially making it so that the model reranks the distribution such that “reasoning” tokens are selected more frequently
+
+![[Pasted image 20261129181736.png]]
+
+We can achieve modifying or reranking this distribution by training the LLM. Two common methods of training are: 
+
+Supervised fine-tuning (SFT)
+Reasoning behavior is mimicked through supervised fine tuning, where the LLM is asked to reproduce pre-defined reasoning traces. The model learns to approximate the reasoning patterns present in the training data. 
+
+Reinforcement learning (RL) 
+The LLM discovers reasoning itself through a reward system. During training, the LLM discovers good reasoning strategies by being rewarded for generating high-quality responses.
+
+Conclusion:
+- SFT stabilizes the model outputs by serving as a memory process to uncover learned reasoning behavior
+- reinforcement learning enables self-learning and generalization.
+
+Supervised Fine-Tuning 
+The most straightforward method for enabling reasoning behavior in LLMs is to apply supervised fine-tuning.
+
+the model is exposed to triplet-like data, which contains the user’s query, a reasoning trace, and an answer.
+
+Altough using SFT is quite straightforward
+collecting these large amounts of reasoning traces is quite difficult, as they generally have to be manually created by potentially labeling hundreds of thousands of samples
+
+RL
+The model, however, still had a significant drawback. By skipping over supervised fine-tuning and going directly to reinforcement learning, the model suffered from a “cold start” problem. Without any initial guidance, the model started to mix languages (e.g., mixing English and French in its reasoning traces) and showed poor readability because it lacked Markdown formatting to highlight answers for users. This is an interesting perspective because they assumed that any reasoning trace should also be readable by users and not merely used to improve its own output.
+
+DeepSeek-R1 
+Using the lessons learned from DeepSeek-R1-Zero, the authors come up with the following five training steps to create DeepSeek R1:
+
+1. Cold start prevention 
+2. Reasoning-oriented reinforcement learning 
+3. Rejection sampling 
+4. Supervised fine-tuning 
+5. Reinforcement learning for all scenarios
+
+In step 1, to prevent the cold start problem, DeepSeek-V3-Base was fine-tuned with a small but high-quality reasoning dataset containing about 5,000 samples with long Chain-of-Thought traces
+
+This supervised fine-tuning initialization acts as a reliable starting point to improve readability and monolingual  consistency before the model enters the reinforcement learning training.
+
+In step 2, DeepSeek-V3-1 was further fine-tuned using GRPO, much like was done in DeepSeek-R1-Zero. To further prevent mixing languages in the reasoning traces, a reward was added to ensure the target language remains consistent
+
+In step 4, this dataset of 800,000 samples was used to perform supervised fine-tuning of the DeepSeek-V3-Base model. This was done, in part, to resolve the cold start problem and to expose the model to these kinds of reasoning traces
