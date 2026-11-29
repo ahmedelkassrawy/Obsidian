@@ -248,3 +248,18 @@ The key idea:
 - modifying the proposal distribution can improve the quality of future candidate generations.
 
 ![[Pasted image 20261129170821.png]]
+- Searching against verifiers is output-focused
+- Modifying the proposal distribution is input focused
+
+![[Pasted image 20261129172003.png]]
+
+Reward Models Reward models are used to score the LLM-generated reasoning traces and answers. They can be many things but are generally (fine-tuned) LLMs or rule-based systems. LLMs can be used to judge the reasoning traces, whereas rule-based systems, like unit tests, can be used to test the output
+
+Two types of them are:
+- Outcome Reward Model (ORM)
+- Process Reward Model (PRM)
+
+the Outcome Reward Model judges only the outcome of the LLM and ignores any reasoning steps and the number of reasoning traces created and their quality is not taken into account when judging the quality of the final answer.
+
+The Process Reward Model tends to focus on the processes that lead to a given outcome, In the context of reasoning models, those processes are the reasoning steps leading to the final answer
+
