@@ -43,3 +43,34 @@ Conversation Memory
 The conversation history of the LLM serves as the context for generating responses. It’s a conversation where the user tells something about themselves, namely that they love flamingos.
 
 when we have a conversation and you ask it about a info you said in the past same conversation , you dont trigger the LLM to recall the past , instead its looking at the history + query and then its passed to the LLM
+
+Moreover, the more information put in the prompt, the more difficult it will be for the LLM to attend to everything
+
+```python
+class Memory:
+    """Simple memory module to store vonv history"""
+    def __init__(self):
+        self.messages = []
+
+    def add(self,role:str,content:str,
+            tool_call:dict | None = None, **kwargs):
+        """Add a message to memory"""
+        message = {
+            "role": role,
+            "content": content
+        }
+
+        if tool_call:
+            message["tool_calls"] = [tool_call]
+
+        self.messages.append(message)
+
+    def get_messages(self) -> list[dict]:
+        return self.messages
+```
+
+we have few techniques to provide the conv history without filling up the context windows
+
+1. Trimming
+trimming the messages as they grow , whenever the number of messgae grow too large, we can decide to  remove he first few interactins
+we can do it easily in code 
