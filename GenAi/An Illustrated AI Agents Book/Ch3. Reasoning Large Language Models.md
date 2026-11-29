@@ -96,3 +96,6 @@ Sampling generations and selecting the best answer
 - Modifying proposal distribution
 Trained “thinking” process
 
+search against verfiiers is a set of techniques that revolve around sampling many answers and/or reasong traces and selecting the best answer is done through a reward model
+
+Modifiying proposal distribution involves tuning or prompting the mdoel in such a way that it ouptut improved reasoning steps
